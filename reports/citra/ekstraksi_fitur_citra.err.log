@@ -23,10 +23,11 @@ nbclient.exceptions.CellExecutionError: An error occurred while executing the fo
 # ==============================================================================
 
 import os
+import re
 import glob
 import time
 import warnings
-from PIL import Image
+from PIL import Image, ImageOps
 
 # Dukungan pembacaan format HEIC (Apple iPhone) ke dalam Pillow
 try:
@@ -39,18 +40,18 @@ except ImportError:
 import cv2
 import numpy as np
 import pandas as pd
-from scipy.stats import skew
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# Ekstraksi fitur tekstur GLCM Haralick dan HOG
+# Ekstraksi fitur tekstur GLCM Haralick, HOG, dan LBP
 from skimage.feature import graycomatrix, graycoprops, hog, local_binary_pattern
 
-# Prapemrosesan, pembagian data, dan pipeline
-from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
+# Prapemrosesan, pembagian data bebas kebocoran lokasi, dan kalibrasi
+from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
-from sklearn.feature_selection import f_classif, SelectKBest
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.feature_selection import f_classif
 
 # Algoritma klasifikasi Machine Learning klasik dan ensemble
 from sklearn.linear_model import LogisticRegression
@@ -61,13 +62,13 @@ from sklearn.ensemble import (
     ExtraTreesClassifier,
     GradientBoostingClassifier,
     VotingClassifier,
-    StackingClassifier
+    StackingClassifier,
 )
 
 # Metrik evaluasi kinerja
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score, f1_score,
-    confusion_matrix, classification_report, roc_curve, roc_auc_score
+    confusion_matrix, roc_curve, roc_auc_score,
 )
 import joblib
 
@@ -80,21 +81,20 @@ plt.style.use('seaborn-v0_8-whitegrid')
 plt.rcParams['font.family'] = 'DejaVu Sans'
 
 print("Pustaka pendukung berhasil dimuat secara lengkap.")
-
 ------------------
 
 
 [31m---------------------------------------------------------------------------[39m
 [31mModuleNotFoundError[39m                       Traceback (most recent call last)
-[36mCell[39m[36m [39m[32mIn[1][39m[32m, line 9[39m
-[32m      5[39m [38;5;28;01mimport[39;00m os
-[32m      6[39m [38;5;28;01mimport[39;00m glob
-[32m      7[39m [38;5;28;01mimport[39;00m time
-[32m      8[39m [38;5;28;01mimport[39;00m warnings
-[32m----> [39m[32m9[39m [38;5;28;01mfrom[39;00m PIL [38;5;28;01mimport[39;00m Image
-[32m     10[39m 
-[32m     11[39m [38;5;66;03m# Dukungan pembacaan format HEIC (Apple iPhone) ke dalam Pillow[39;00m
-[32m     12[39m [38;5;28;01mtry[39;00m:
+[36mCell[39m[36m [39m[32mIn[1][39m[32m, line 10[39m
+[32m      6[39m [38;5;28;01mimport[39;00m re
+[32m      7[39m [38;5;28;01mimport[39;00m glob
+[32m      8[39m [38;5;28;01mimport[39;00m time
+[32m      9[39m [38;5;28;01mimport[39;00m warnings
+[32m---> [39m[32m10[39m [38;5;28;01mfrom[39;00m PIL [38;5;28;01mimport[39;00m Image, ImageOps
+[32m     11[39m 
+[32m     12[39m [38;5;66;03m# Dukungan pembacaan format HEIC (Apple iPhone) ke dalam Pillow[39;00m
+[32m     13[39m [38;5;28;01mtry[39;00m:
 
 [31mModuleNotFoundError[39m: No module named 'PIL'
 
